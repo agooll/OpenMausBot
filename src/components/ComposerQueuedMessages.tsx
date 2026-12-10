@@ -8,10 +8,10 @@ import { splitTranscriptCitations } from "@/lib/citations";
 const ATTACHMENT_TAG = /<attached-(?:image|file)\s/;
 const IMAGE_TAG = /<attached-image\s/;
 
-/** A queued head that carries an image can only steer when the engine takes images mid-turn. Otherwise the composer's
+/** A queued batch that carries an image can only steer when the engine takes images mid-turn. Otherwise the composer's
  * "Send now" becomes "Stop and send": the queued message drains once the turn ends, instead of a dead action. */
-export function queuedImageNeedsStop(text: string | undefined, steerImages: boolean | undefined, group = false): boolean {
-  return !group && Boolean(text && IMAGE_TAG.test(text)) && steerImages !== true;
+export function queuedImageNeedsStop(items: readonly { text: string }[], steerImages: boolean | undefined, group = false): boolean {
+  return !group && steerImages !== true && items.some((item) => IMAGE_TAG.test(item.text));
 }
 
 function queuedMessageLabel(text: string): string {
