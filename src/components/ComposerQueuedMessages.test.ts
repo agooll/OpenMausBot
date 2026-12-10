@@ -37,12 +37,21 @@ describe("roomSteersQueued", () => {
 describe("a queued image on an engine that cannot steer images", () => {
   const image = 'Look\n\n<attached-image path="/tmp/a.png" name="a.png" />';
   it("uses Stop and send instead of a Steer that only returns blockedBy images", () => {
-    expect(queuedImageNeedsStop(image, false)).toBe(true);
-    expect(queuedImageNeedsStop(image, undefined)).toBe(true);
-    expect(queuedImageNeedsStop(image, true)).toBe(false);
-    expect(queuedImageNeedsStop('File\n\n<attached-file path="/tmp/a.xlsx" name="a.xlsx" />', false)).toBe(false);
-    expect(queuedImageNeedsStop(undefined, false)).toBe(false);
-    expect(queuedImageNeedsStop(image, false, true)).toBe(false);
+    expect(queuedImageNeedsStop([{ text: image }], false)).toBe(true);
+    expect(queuedImageNeedsStop([{ text: image }], undefined)).toBe(true);
+    expect(queuedImageNeedsStop([{ text: image }], true)).toBe(false);
+    expect(queuedImageNeedsStop([{ text: 'File\n\n<attached-file path="/tmp/a.xlsx" name="a.xlsx" />' }], false)).toBe(false);
+    expect(queuedImageNeedsStop([], false)).toBe(false);
+    expect(queuedImageNeedsStop([{ text: image }], false, true)).toBe(false);
+  });
+  it("checks the whole direct queue when an image follows a text-only head", () => {
+    const items = [{ text: "Use the smaller layout" }, { text: image }];
+    expect(queuedImageNeedsStop(items, false)).toBe(true);
+    expect(queuedImageNeedsStop(items, undefined)).toBe(true);
+    expect(queuedImageNeedsStop(items, true)).toBe(false);
+    expect(queuedImageNeedsStop(items, false, true)).toBe(false);
+    expect(queuedImageNeedsStop([{ text: "First" }, { text: "Second" }], false)).toBe(false);
+    expect(queuedImageNeedsStop([], false)).toBe(false);
   });
 });
 
